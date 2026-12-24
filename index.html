@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Thrash mastering desk</title>
+<meta name="description" content="A mix clean-up and mastering tool for thrash metal. Drop in an MP3 or WAV, it cuts muddy and harsh frequencies, tightens palm mutes, brings vocals forward and masters it loud, then plays the before and after for comparison and saves an MP3 or WAV. Works like a private LANDR. Red page with a jagged waveform.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161212);--ink:light-dark(#1a0f0f,#f4ecea);--soft:light-dark(#5f4f4e,#b9a9a6);--rule:light-dark(#dccfcd,#40312f);--red:#b80f1c;--deep:#5c0510;--acc:light-dark(#b80f1c,#ff6b6b);--field:light-dark(#f6eeed,#241b1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:auto}
+#top{background:var(--red);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2rem);padding-bottom:28px}
+h1,h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
+p{margin:0 0 10px;max-width:68ch}
+.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}.sp{justify-content:space-between}
+button,.btn{font:600 16px/1.2 Barlow,system-ui,sans-serif;min-height:44px;padding:10px 18px;border:0;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;background:#fff;color:#7d0812}
+button:disabled{opacity:.5;cursor:default}
+.dark{background:#1a0608;color:#fff}
+:focus-visible,.btn:focus-within{outline:3px solid #fff;outline-offset:2px}#rest :focus-visible,#rest .btn:focus-within{outline-color:var(--acc)}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.seg{display:inline-flex;background:var(--deep);border-radius:4px;padding:3px}.seg button{background:none;color:#fff;min-height:44px}.seg [aria-pressed=true]{background:#fff;color:#7d0812}
+#wave{display:block;width:100%;height:clamp(230px,34vw,360px);margin-block:18px 14px;cursor:pointer;touch-action:pan-y}
+.wv{position:relative}.wv span{position:absolute;left:0;font-weight:600;background:var(--red);padding:0 10px 0 0}.wv .a{top:6px}.wv .b{bottom:0}
+#song{font-weight:600;overflow-wrap:anywhere}#msg{min-height:1.5em;margin:10px 0 0}
+#bar{height:6px;background:var(--deep);border-radius:3px;overflow:hidden;margin-top:8px}#bar i{display:block;height:100%;width:0;background:#fff}
+label.ck{display:inline-flex;gap:8px;align-items:center;min-height:44px}.ck input{width:20px;height:20px;accent-color:#1a0608}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,5vw,72px)}
+@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}}
+.pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}@media(max-width:560px){.pre{grid-template-columns:minmax(0,1fr)}}
+.pre button{display:block;text-align:left;background:var(--field);color:var(--ink);padding:12px 14px}.pre small{display:block;font-weight:400;font-size:14px;margin-top:3px}
+.pre [aria-pressed=true]{background:var(--red);color:#fff}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding-block:8px;border-top:1px solid var(--rule)}.sl b{font-weight:600}.sl output{font-variant-numeric:tabular-nums;font-weight:600}.sl small{grid-column:1/-1;color:var(--soft);font-size:14px}
+input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--red)}
+#rest .go{background:var(--red);color:#fff}#rest .alt{background:var(--field);color:var(--ink)}
+.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-block:2px solid var(--ink);padding-block:14px;margin-bottom:22px}
+.fig b{display:block;font:800 clamp(24px,4vw,40px)/1.1 "Big Shoulders Display",Impact,sans-serif;font-variant-numeric:tabular-nums}.fig span{font-size:14px;color:var(--soft);display:block}
+#spec{display:block;width:100%;height:300px}#spec text{font:500 13px Barlow,sans-serif}
+#done{list-style:none;padding:0;margin:0}#done li{padding:9px 0;border-top:1px solid var(--rule)}#done b{font-weight:600}
+a{color:var(--acc)}.soft{color:var(--soft)}
+</style>
+</head>
+<body>
+<section class="band" id="top"><div class="in">
+<div class="row sp"><h1>Thrash mastering desk</h1>
+<label class="btn" for="file">Open your song<input type="file" id="file" accept="audio/*,.mp3,.wav,.flac,.m4a"></label></div>
+<p style="margin-top:8px"><span id="song">Demo riff, made by this page with a muddy mix on purpose</span></p>
+<div class="wv"><canvas id="wave" role="slider" tabindex="0" aria-label="Position in the song" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas><span class="a">Your mix</span><span class="b">Master</span></div>
+<div class="row"><button id="play" class="dark" disabled>Play</button>
+<div class="seg" role="group" aria-label="Which version you hear"><button id="hA" aria-pressed="false">Your mix</button><button id="hB" aria-pressed="true">Master</button></div>
+<label class="ck" for="fair"><input type="checkbox" id="fair" checked>Same volume, for a fair comparison</label></div>
+<div id="bar" hidden><i></i></div><p id="msg" role="status">Getting the desk ready</p>
+<div class="row" id="saves" hidden><button id="mp3">Save MP3</button><button id="wav">Save WAV (zipped)</button></div>
+</div></section>
+<div id="rest">
+<section class="band"><div class="in"><h2>Set the sound</h2>
+<div class="pre" id="pre"></div>
+<div class="two" id="sl"></div>
+<div class="row" style="margin-top:20px"><button class="go" id="go" disabled>Make the master again</button>
+<label class="btn alt" for="ref">Match a record you love<input type="file" id="ref" accept="audio/*,.mp3,.wav,.flac,.m4a"></label><button class="alt" id="unref" hidden>Stop matching</button></div>
+<p class="soft" id="refmsg" style="margin-top:12px">Open a track from your own collection, say a Havok or Warbringer song, and the desk copies its tone balance instead of the built-in one. Songs stay in this browser and are never uploaded.</p>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in"><h2>What changed</h2>
+<div class="fig" id="fig"></div>
+<div class="two"><div><svg id="spec" role="img" aria-label="Tone balance of your mix, the master and the target, from bass to treble"></svg></div><ul id="done"></ul></div>
+</div></section>
+<section class="band" style="background:var(--field)"><div class="in"><h2>Where the settings come from</h2>
+<div class="two"><div>
+<p>A study of hit records found their tone falls by about 5 dB per octave from 100 Hz to 4 kHz (<a href="https://joshreiss.github.io/documents/2013/Pestana%20Ma%20Reiss%20-%20AES135.pdf">Pestana and others, 2013</a>). It had no metal in it, so the built-in target bends that line using metal engineers' advice: less at 200 to 500 Hz, more pick attack at 2 to 4 kHz, less fizz above 5 kHz (<a href="https://nailthemix.com/eq-frequency-chart">Nail The Mix</a>).</p>
+<p>Palm mutes are held down between about 80 and 250 Hz only when they boom (<a href="https://nailthemix.com/how-to-mix-palm-muted-guitars">Nail The Mix</a>).</p></div><div>
+<p>The default leans toward Havok. Conformicide was praised for dynamics over loudness and scored DR 9 (<a href="https://www.angrymetalguy.com/havok-conformicide-review/">Angry Metal Guy</a>). Modern metal is often pushed to between -7 and -5 LUFS (<a href="https://www.nailthemix.com/mastering-faqs">Nail The Mix</a>), so the default stays gentler.</p>
+<p>No Havok or Warbringer recording was measured to build this. To get truly close, match one of their songs above. A finished stereo file can be rebalanced but not remixed: buried vocals or loud cymbals are best fixed in Cubase first.</p></div></div>
+</div></section></div>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script src="dsp.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),fx=(v,d=1)=>(v<0?'\u2212':'')+Math.abs(v).toFixed(d);
+const PRE=[
+ {n:'Clean and clear',d:'Havok and Warbringer direction: tight, vocals up',o:{clean:80,match:60,voice:2.5,tight:60,fizz:50,bite:.5,weight:0,target:-9.5}},
+ {n:'Old school',d:'Rawer, more punch, less loud',o:{clean:45,match:40,voice:1,tight:35,fizz:30,bite:1,weight:-.5,target:-12}},
+ {n:'Crushing',d:'Heavier low end, pushed hard',o:{clean:70,match:65,voice:2,tight:75,fizz:60,bite:1,weight:1.5,target:-7.5}}];
+const SL=[['voice','Vocals forward','Lifts the centre, eases the side guitars. Snare comes up a little too.',0,5,.5,'dB'],['clean','Clean-up','Cuts ringing and boxy frequencies.',0,100,5,'%'],['tight','Palm mute tightness','Holds down low-end boom on chugs.',0,100,5,'%'],['fizz','Tame fizz and cymbals','Turns harsh highs down only when they jump out.',0,100,5,'%'],['match','Tone balance','How far to move toward the target.',0,100,5,'%'],['bite','Pick attack','Around 3 kHz.',-3,3,.5,'dB'],['weight','Low-end weight','Around 75 Hz.',-3,3,.5,'dB'],['target','Loudness','Higher is louder with less punch.',-14,-6,.5,'LUFS']];
+let o={...PRE[0].o},ctx,src=null,res=null,ref=null,name='Demo riff',busy=false,dirty=false,hear='B',nodes=null,pos=0,t0=0,playing=false,raf,job=0;
+const tick=()=>new Promise(r=>setTimeout(r,0)),say=t=>$('msg').textContent=t;
+const step=async(t,p)=>{say(t);$('bar').hidden=false;$('bar').firstChild.style.width=p*100+'%';await tick();await tick()};
+
+$('pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p.n}<small>${p.d}</small></button>`).join('');
+$('sl').innerHTML=[SL.slice(0,4),SL.slice(4)].map(g=>'<div>'+g.map(s=>`<div class="sl"><label for="s-${s[0]}"><b>${s[1]}</b></label><output id="o-${s[0]}"></output><input type="range" id="s-${s[0]}" min="${s[3]}" max="${s[4]}" step="${s[5]}"><small>${s[2]}</small></div>`).join('')+'</div>').join('');
+function show(){for(const s of SL){$('s-'+s[0]).value=o[s[0]];$('o-'+s[0]).textContent=fx(o[s[0]],s[6]=='%'?0:1)+(s[6]=='%'?'%':' '+s[6])}
+ [...$('pre').children].forEach((b,i)=>b.setAttribute('aria-pressed',SL.every(s=>PRE[i].o[s[0]]==o[s[0]])))}
+function touch(){dirty=true;show();if(!busy)say('Settings changed. Press "Make the master again" to hear them.')}
+for(const s of SL)$('s-'+s[0]).oninput=e=>{o[s[0]]=+e.target.value;touch()};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b&&!busy){o={...PRE[b.dataset.i].o};touch();make()}};
+show();
+
+function lock(b){busy=b;for(const i of['go','file','ref','mp3','wav','unref'])$(i).disabled=b;$('bar').hidden=!b;$('play').disabled=b||!res}
+async function make(){
+ if(busy||!src)return;stop();lock(true);dirty=false;
+ try{res=await DSP.master(src.L,src.R,src.sr,src.a,{...o,clean:o.clean/100,match:o.match/100,tight:o.tight/100,fizz:o.fizz/100},ref&&ref.curve,step);
+  res.bufs=null;src.pk=src.pk||peaks(src.L,src.R);res.pk=peaks(res.L,res.R);lock(false);report();draw();
+  say(dirty?'Settings changed. Press "Make the master again" to hear them.':'Master ready. Press Play and switch between the two.');$('saves').hidden=!dl}
+ catch(e){console.error(e);lock(false);say('That did not work, probably because the song is too long for this device. Try a shorter file, or a computer.')}}
+$('go').onclick=make;
+
+async function read(f){const c=new OfflineAudioContext(2,1,44100),b=await c.decodeAudioData(await f.arrayBuffer());
+ if(b.duration<3)throw Error('short');return{L:b.getChannelData(0),R:b.numberOfChannels>1?b.getChannelData(1):b.getChannelData(0).slice(),sr:44100}}
+async function open(f){if(busy||!f)return;stop();lock(true);
+ try{await step('Reading '+f.name,.02);const s=await read(f);await step('Listening to your mix',.04);s.a=DSP.analyse(s.L,s.R,s.sr);src=s;res=null;pos=0;name=f.name.replace(/\.[^.]+$/,'');$('song').textContent=f.name;lock(false);await make()}
+ catch(e){lock(false);say('This file could not be read. Use an MP3, WAV, FLAC or M4A that is at least 3 seconds long.')}}
+$('file').onchange=e=>{open(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();open(e.dataTransfer.files[0])});
+const REF0=$('refmsg').textContent;
+function setRef(r,save){ref=r;$('unref').hidden=!r;$('refmsg').textContent=r?`Matching the tone of ${r.name} (${fx(r.lufs)} LUFS). The desk keeps only its tone curve, not the song.`:REF0;if(save)try{r?localStorage.setItem('ref',JSON.stringify(r)):localStorage.removeItem('ref')}catch(e){}}
+$('ref').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;lock(true);
+ try{await step('Listening to '+f.name,.3);const s=await read(f),a=DSP.analyse(s.L,s.R,s.sr);setRef({name:f.name,curve:a.curve,lufs:a.lufs},true);lock(false);make()}catch(x){lock(false);say('That reference file could not be read.')}};
+$('unref').onclick=()=>{setRef(null,true);make()};
+try{const r=JSON.parse(localStorage.getItem('ref'));if(r&&Array.isArray(r.curve)&&r.curve.length==DSP.FREQ.length&&r.curve.every(Number.isFinite))setRef(r)}catch(e){}
+
+// playback: both versions run together, only the volumes change
+function gains(){const d=$('fair').checked?res.after.lufs-src.a.lufs:0;return[hear=='A'?DSP.lin(Math.min(0,d)):0,hear=='B'?DSP.lin(Math.min(0,-d)):0]}
+function mix(){if(nodes&&res)gains().forEach((g,i)=>nodes.g[i].gain.setTargetAtTime(g,ctx.currentTime,.008))}
+const dur=()=>src?src.L.length/src.sr:0,now=()=>playing?Math.min(dur(),pos+ctx.currentTime-t0):pos;
+function start(){if(!res||busy)return;ctx=ctx||new AudioContext();ctx.resume();if(pos>=dur()-.05)pos=0;
+ const mk=(L,R)=>{const b=ctx.createBuffer(2,L.length,src.sr);b.copyToChannel(L,0);b.copyToChannel(R,1);return b};
+ src.buf=src.buf||mk(src.L,src.R);res.buf=res.buf||mk(res.L,res.R);const v=gains();nodes={s:[],g:[]};
+ [src.buf,res.buf].forEach((b,i)=>{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=v[i];s.connect(g).connect(ctx.destination);s.start(0,pos);nodes.s.push(s);nodes.g.push(g)});
+ t0=ctx.currentTime;playing=true;$('play').textContent='Pause';loop()}
+function stop(){if(!playing)return;pos=now();nodes.s.forEach(s=>s.stop());nodes=null;playing=false;$('play').textContent='Play';cancelAnimationFrame(raf);draw()}
+function loop(){draw();if(now()>=dur()-.02){stop();pos=0;draw();return}raf=requestAnimationFrame(loop)}
+function seek(p){const w=playing;stop();pos=Math.max(0,Math.min(dur()-.1,p));w?start():draw()}
+$('play').onclick=()=>playing?stop():start();
+function side(h){hear=h;$('hA').setAttribute('aria-pressed',h=='A');$('hB').setAttribute('aria-pressed',h=='B');mix();draw()}
+$('hA').onclick=()=>side('A');$('hB').onclick=()=>side('B');$('fair').onchange=mix;
+$('wave').onclick=e=>{const r=e.target.getBoundingClientRect();seek((e.clientX-r.left)/r.width*dur())};
+$('wave').onkeydown=e=>{const d={ArrowRight:5,ArrowLeft:-5}[e.key];if(d){e.preventDefault();seek(now()+d)}if(e.key==' '){e.preventDefault();$('play').click()}};
+
+function peaks(L,R){const n=1200,p=new Float32Array(n),h=L.length/n;for(let i=0;i<n;i++){let m=0;for(let j=Math.floor(i*h),e=Math.floor((i+1)*h);j<e;j++){const v=Math.max(Math.abs(L[j]),Math.abs(R[j]));if(v>m)m=v}p[i]=m}return p}
+function draw(){const c=$('wave'),d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(c.width!=Math.round(W*d)||c.height!=Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+ const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);const mid=H/2,n=Math.min(260,Math.floor(W/4)),f=dur()?now()/dur():0;
+ const half=(p,s,on)=>{if(!p)return;for(const past of[1,0]){g.save();g.beginPath();past?g.rect(0,0,f*W,H):g.rect(f*W,0,W,H);g.clip();g.fillStyle=s<0?(past?'#1a0608':on?'#3d040b':'#5c0510'):(past?'#fff':on?'#ffd9d6':'#f2a39f');g.beginPath();g.moveTo(0,mid);
+  for(let i=0;i<n;i++){const a=Math.floor(i*p.length/n),b=Math.floor((i+1)*p.length/n);let m=0;for(let k=a;k<b;k++)m=Math.max(m,p[k]);g.lineTo((i+.5)*W/n,mid+s*(3+m*(mid-32)));g.lineTo((i+1)*W/n,mid+s*(3+m*(mid-32)*.45))}
+  g.lineTo(W,mid);g.fill();g.restore()}};
+ half(src&&src.pk,-1,hear=='A');half(res&&res.pk,1,hear=='B');g.fillStyle='#fff';g.fillRect(f*W-1,0,2,H);c.setAttribute('aria-valuenow',Math.round(f*100))}
+
+const hz=f=>f>=1000?(f/1000).toFixed(1)+' kHz':Math.round(f/5)*5+' Hz';
+function report(){const a=src.a,b=res.after,l=Object.fromEntries(res.log.map(x=>[x.k,x]));
+ $('fig').innerHTML=[['Loudness, LUFS',a.lufs,b.lufs],['Highest peak, dBTP',a.tp,b.tp],['Punch, peak to loudness, dB',a.plr,b.tp-b.lufs]].map(r=>`<div><b>${fx(r[2])}</b><span>${r[0]}. Was ${fx(r[1])}</span></div>`).join('');
+ const eq=(x,y)=>{let t=0,n=0;DSP.FREQ.forEach((f,i)=>{if(f>=x&&f<=y){t+=l.eq.eq[i];n++}});return t/n},w=v=>(v>0?'+':'')+fx(v)+' dB';
+ const out=[];if(a.clipped)out.push(['Warning','your file already looks clipped or heavily limited. Export from Cubase with nothing on the master bus, peaking around \u22126 dB, for a better result.']);
+ if(a.corr<0)out.push(['Warning','left and right partly cancel each other, so this song may sound thin on a phone. Check the guitar phase in Cubase.']);
+ out.push(['Ringing notes',l.cuts.cuts.length?'cut at '+l.cuts.cuts.map(c=>`${hz(c.f)} (${fx(c.g)} dB)`).join(', '):'none that needed cutting']);
+ out.push(['Tone',`lows ${w(eq(50,120))}, mud ${w(eq(200,500))}, mids ${w(eq(600,1600))}, attack ${w(eq(2000,4500))}, fizz ${w(eq(6000,10000))}`]);
+ out.push(['Vocals',l.voice.g?`centre ${w(l.voice.g)} around 2.6 kHz, sides eased back`:'left as they were']);
+ out.push(['Palm mutes',l.mute.share>.01?`held down by ${fx(l.mute.avg)} dB when they boomed`:'already tight']);
+ out.push(['Fizz and cymbals',l.fizz.share>.01?`turned down by ${fx(l.fizz.avg)} dB when they jumped out`:'no spikes to tame']);
+ out.push(['Low end','below about 110 Hz moved to the centre, rumble under 28 Hz removed']);
+ out.push(['Limiter',`holding back ${fx(l.loud.red)} dB on average`+(l.loud.short>.5?`. Stopped ${fx(l.loud.short)} dB short of your loudness, because going further would crush it`:'')]);
+ $('done').innerHTML=out.map(x=>`<li><b>${x[0]}:</b> ${x[1]}</li>`).join('');spec()}
+function spec(){const s=$('spec'),W=s.clientWidth,H=300;if(!res||!W)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const F=DSP.FREQ,tilt=c=>c.map((v,i)=>v+4.5*Math.log2(F[i]/1000)),A=tilt(src.a.curve),B=tilt(res.after.curve),T=tilt(ref?ref.curve:DSP.TARGET),r=F.map((f,i)=>i).filter(i=>F[i]>=35&&F[i]<=14500);
+ const vals=[A,B,T].flatMap(c=>r.map(i=>c[i])),hi=Math.max(...vals)+1,lo=Math.max(hi-34,Math.min(...vals)-1),x=f=>Math.log2(f/35)/Math.log2(14500/35)*W,y=v=>34+(hi-Math.max(lo,v))/(hi-lo)*(H-64);
+ const path=c=>'M'+r.map(i=>x(F[i]).toFixed(1)+' '+y(c[i]).toFixed(1)).join('L');
+ s.innerHTML=[100,1000,10000].map(f=>`<line x1="${x(f)}" x2="${x(f)}" y1="30" y2="${H-28}" stroke="var(--rule)"/><text x="${x(f)}" y="${H-8}" text-anchor="middle" fill="var(--soft)">${f>=1000?f/1000+' kHz':f+' Hz'}</text>`).join('')+
+ `<path d="${path(T)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 5"/><path d="${path(A)}" fill="none" stroke="var(--soft)" stroke-width="2"/><path d="${path(B)}" fill="none" stroke="var(--acc)" stroke-width="3.5"/>`+
+ `<text x="0" y="16" fill="var(--acc)">Thick: master</text><text x="${W*.36}" y="16" fill="var(--soft)">Thin: your mix</text><text x="${W}" y="16" text-anchor="end" fill="var(--ink)">Dotted: ${ref?'reference':'target'}</text>`}
+const ro=new ResizeObserver(()=>{draw();spec()});ro.observe($('wave'));ro.observe($('spec'));
+
+// saving
+let dl=window.claude?null:{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};window.claude?.use?.('downloads').then(d=>{dl=d;$('saves').hidden=!(dl&&res)}).catch(()=>{});
+const clean=()=>name.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'song';
+async function save(fn,blob){try{await dl.save({filename:fn,data:blob});say('Saved '+fn)}catch(e){say(e.code=='declined'?'Not saved.':'Saving is not available here. Try opening this page in a browser on a computer.')}}
+$('wav').onclick=async()=>{if(busy)return;lock(true);await step('Writing the WAV',.5);const z=DSP.zip(clean()+' master.wav',DSP.wav24(res.L,res.R,src.sr));lock(false);say('Ready to save.');save(clean()+' master.zip',z)};
+$('mp3').onclick=async()=>{if(busy)return;lock(true);try{const e=new lamejs.Mp3Encoder(2,src.sr,320),n=res.L.length,B=1152*60,out=[],i16=(x,a,b)=>{const y=new Int16Array(b-a);for(let i=a;i<b;i++)y[i-a]=Math.max(-32768,Math.min(32767,Math.round(x[i]*32767)));return y};
+ for(let p=0;p<n;p+=B){const q=Math.min(n,p+B);out.push(new Uint8Array(e.encodeBuffer(i16(res.L,p,q),i16(res.R,p,q))));if(p/B%4==0)await step('Writing the MP3',p/n)}
+ out.push(new Uint8Array(e.flush()));lock(false);say('Ready to save.');save(clean()+' master.mp3',new Blob(out))}catch(x){console.error(x);lock(false);say('The MP3 could not be made. Save the WAV instead.')}};
+
+setTimeout(async()=>{const[L,R]=DSP.demo(44100);src={L,R,sr:44100,a:DSP.analyse(L,R,44100)};await make()},50);
+}
+</script>
+</body>
+</html>
