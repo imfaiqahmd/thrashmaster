@@ -13,7 +13,9 @@ Open `index.html` in a browser. It needs an internet connection for the fonts an
 3. Moves the low end to the centre
 4. Shifts the tone toward a metal target, or toward a reference song you open
 5. Brings the vocals forward
-6. Light compression, soft clipping and a limiter
+6. Lifts drum hits and widens the guitars
+7. Squeezes four bands separately for density
+8. Compression, soft clipping and a limiter
 
 ## Files
 

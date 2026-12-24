@@ -159,6 +159,34 @@ const DSP = (() => {
     return s / n;
   }
 
+  // ---- Four bands squeezed separately, each put back at its old average level: denser, same tone
+  function dense(L, R, sr, amt) {
+    const n = L.length, oL = new Float32Array(n), oR = new Float32Array(n), xs = [140, 650, 3200], red = [];
+    let pL = new Float32Array(n), pR = new Float32Array(n);
+    const lp = (x, f) => { const w = 2 * Math.PI * f / sr, c = Math.cos(w), al = Math.sin(w) / 1.414, a0 = 1 + al; return run(x, [(1 - c) / 2 / a0, (1 - c) / a0, (1 - c) / 2 / a0, -2 * c / a0, (1 - al) / a0], new Float32Array(n)); };
+    for (let b = 0; b < 4; b++) {
+      const qL = b < 3 ? lp(L, xs[b]) : L, qR = b < 3 ? lp(R, xs[b]) : R, bL = new Float32Array(n), bR = new Float32Array(n); let e0 = 0;
+      for (let i = 0; i < n; i++) { bL[i] = qL[i] - pL[i]; bR[i] = qR[i] - pR[i]; e0 += bL[i] ** 2 + bR[i] ** 2; }
+      const thr = 10 * Math.log10(e0 / n + 1e-12) - 5, a = Math.exp(-1 / (sr * [.025, .015, .01, .006][b])), r = Math.exp(-1 / (sr * [.16, .12, .1, .08][b])), rm = Math.exp(-1 / (sr * [.012, .006, .004, .003][b]));
+      let v = 0, g = 0, e1 = 0, s = 0;
+      for (let i = 0; i < n; i++) { v = rm * v + (1 - rm) * (bL[i] ** 2 + bR[i] ** 2); const o = 10 * Math.log10(v + 1e-12) - thr, want = o > 0 ? Math.min(12, o * .65 * amt) : 0, c = want > g ? a : r;
+        g = c * g + (1 - c) * want; s += g; const m = Math.pow(10, -g / 20); bL[i] *= m; bR[i] *= m; e1 += bL[i] ** 2 + bR[i] ** 2; }
+      const mk = Math.sqrt(e0 / (e1 + 1e-12)); red.push(s / n);
+      for (let i = 0; i < n; i++) { oL[i] += bL[i] * mk; oR[i] += bR[i] * mk; }
+      pL = qL; pR = qR;
+    }
+    return { L: oL, R: oR, red: red.reduce((x, y) => x + y) / 4 };
+  }
+
+  // ---- Drum punch: lift the front edge of hits in the centre, where kick and snare sit
+  function punch(M, sr, amt) {
+    const fa = Math.exp(-1 / (sr * .003)), sl = Math.exp(-1 / (sr * .06)), at = Math.exp(-1 / (sr * .001)), rl = Math.exp(-1 / (sr * .02)); let f = 0, s = 0, g = 0, hits = 0, on = false;
+    for (let i = 0; i < M.length; i++) { const p = M[i] * M[i]; f = fa * f + (1 - fa) * p; s = sl * s + (1 - sl) * p;
+      const d = 10 * Math.log10((f + 1e-7) / (s + 1e-7)) - 2, want = d > 0 ? Math.min(amt, d * .8) : 0, c = want > g ? at : rl; g = c * g + (1 - c) * want;
+      if (g > amt * .5) { if (!on) hits++; on = true; } else if (g < amt * .15) on = false; M[i] *= Math.pow(10, g / 20); }
+    return hits;
+  }
+
   // ---- Gain, soft clip for drum spikes, then look-ahead limiter
   function loud(L, R, sr, gain, ceil) {
     const n = L.length, g = lin(gain), c = lin(ceil), top = c * 1.41, kn = c * .95, rg = top - kn, oL = new Float32Array(n), oR = new Float32Array(n);
@@ -186,7 +214,7 @@ const DSP = (() => {
     const cuts = [];
     for (let f = 180; f < 7000; f *= 2 ** (1 / 24)) cuts.push([f, level(before.spec, f, 1 / 12) - level(before.spec, f, 1.2)]);
     const picked = [];
-    for (const [f, p] of cuts.filter(c => c[1] > 2.5).sort((a, b) => b[1] - a[1])) if (picked.length < 4 && picked.every(q => Math.abs(Math.log2(q.f / f)) > .33)) picked.push({ f, g: -Math.min(4.5, (p - 1) * .8) * o.clean });
+    for (const [f, p] of cuts.filter(c => c[1] > 2.5).sort((a, b) => b[1] - a[1])) if (picked.length < 6 && picked.every(q => Math.abs(Math.log2(q.f / f)) > .33)) picked.push({ f, g: -Math.min(7, (p - .5)) * o.clean });
     for (const p of picked) if (p.g < -.3) for (const x of [L, R]) run(x, bq('pk', p.f, sr, 5, p.g));
     log.push({ k: 'cuts', cuts: picked.filter(p => p.g < -.3).sort((a, b) => a.f - b.f) });
 
@@ -200,10 +228,10 @@ const DSP = (() => {
 
     await step('Balancing the tone', .35);
     const now = curve(ltas(L, R, sr)), tgt = ref || TARGET, raw = FREQ.map((f, i) => { let d = tgt[i] - now[i]; if (f > 9000 && d > 12) d = 0; if (f < 40 && d > 0) d = 0; return d; });
-    const eq = FREQ.map((f, i) => { let t = 0, w = 0; for (let j = Math.max(0, i - 3); j <= Math.min(FREQ.length - 1, i + 3); j++) { const u = 4 - Math.abs(i - j); t += raw[j] * u; w += u; }
+    const eq = FREQ.map((f, i) => { let t = 0, w = 0; for (let j = Math.max(0, i - 2); j <= Math.min(FREQ.length - 1, i + 2); j++) { const u = 3 - Math.abs(i - j); t += raw[j] * u; w += u; }
       const bell = (c, wd) => Math.exp(-(Math.log2(f / c) ** 2) / (2 * wd * wd));
-      return clamp(t / w * o.match, -6, f > 9000 ? 3 : 4.5) + o.weight * bell(75, .6) + o.bite * bell(3000, .6); });
-    const [eL, eR] = fir(L, R, sr, eq); log.push({ k: 'eq', eq });
+      return clamp(t / w * o.match, -10, f > 9000 ? 5 : 8) + o.weight * bell(75, .6) + o.bite * bell(3000, .6); });
+    let [eL, eR] = fir(L, R, sr, eq); log.push({ k: 'eq', eq });
 
     if (o.voice > 0) { // vocals live in the centre, rhythm guitars at the sides
       await step('Bringing the vocals forward', .45);
@@ -212,19 +240,30 @@ const DSP = (() => {
       for (let i = 0; i < n; i++) { eL[i] = M[i] + S[i]; eR[i] = M[i] - S[i]; }
     }
     log.push({ k: 'voice', g: o.voice });
-    await step('Gluing it together', .5);
-    const g = glue(eL, eR, sr, clamp((before.plr - 7) / 6, .15, 1)); log.push({ k: 'glue', avg: g });
-    let gain = o.target - lufs(eL, eR, sr), out, got; const start = gain;
+    let hits = 0; const wide = before.corr > .25 ? o.width : Math.min(0, o.width);
+    if (o.punch > 0 || wide) {
+      await step('Adding drum punch and guitar width', .48);
+      const M = new Float32Array(n), S = new Float32Array(n); for (let i = 0; i < n; i++) { M[i] = (eL[i] + eR[i]) / 2; S[i] = (eL[i] - eR[i]) / 2; }
+      if (o.punch > 0) hits = punch(M, sr, o.punch);
+      if (wide) { const h = run(S, bq('hp', 250, sr, .707), new Float32Array(n)), m = lin(wide) - 1; for (let i = 0; i < n; i++) S[i] += h[i] * m; }
+      for (let i = 0; i < n; i++) { eL[i] = M[i] + S[i]; eR[i] = M[i] - S[i]; }
+    }
+    log.push({ k: 'punch', g: o.punch, hits }, { k: 'width', g: wide, held: wide != o.width });
+    if (o.dense > 0) { await step('Making it denser', .52); const d = dense(eL, eR, sr, o.dense); eL = d.L; eR = d.R; log.push({ k: 'dense', avg: d.red }); } else log.push({ k: 'dense', avg: 0 });
+    await step('Gluing it together', .57);
+    glue(eL, eR, sr, clamp((before.plr - 7) / 6, .15, 1));
+    const aim = o.target + .3; let gain = aim - lufs(eL, eR, sr), out, got; const start = gain;
     for (let i = 0; i < 4; i++) {
       await step('Making it loud', .6 + i * .09);
       out = loud(eL, eR, sr, gain, -1.1); got = lufs(out.L, out.R, sr);
-      const err = o.target - got; if (Math.abs(err) < .25 || gain - start > 5.9) break; if (i < 3) gain = Math.min(start + 6, gain + err * 1.4);
+      const err = aim - got; if (Math.abs(err) < .25 || gain - start > 5.9) break; if (i < 3) gain = Math.min(start + 6, gain + err * 1.4);
     }
     log.push({ k: 'loud', gain, red: out.red, share: out.share, short: o.target - got });
     await step('Checking the result', .95);
     const after = analyse(out.L, out.R, sr);
     if (after.tp > -1) { const m = lin(-1 - after.tp); for (let i = 0; i < n; i++) { out.L[i] *= m; out.R[i] *= m; } after.lufs += -1 - after.tp; after.tp = -1; }
-    return { L: out.L, R: out.R, after, log };
+    let t = 0, c = 0; FREQ.forEach((f, i) => { if (f > 45 && f < 12000) { t += Math.abs(after.curve[i] - before.curve[i]); c++; } });
+    return { L: out.L, R: out.R, after, log, moved: t / c };
   }
 
   // ---- A made-up riff with a deliberately muddy mix, so the desk opens with something on it

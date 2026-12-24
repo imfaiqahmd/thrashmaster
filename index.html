@@ -38,8 +38,8 @@ label.ck{display:inline-flex;gap:8px;align-items:center;min-height:44px}.ck inpu
 .sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding-block:8px;border-top:1px solid var(--rule)}.sl b{font-weight:600}.sl output{font-variant-numeric:tabular-nums;font-weight:600}.sl small{grid-column:1/-1;color:var(--soft);font-size:14px}
 input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--red)}
 #rest .go{background:var(--red);color:#fff}#rest .alt{background:var(--field);color:var(--ink)}
-.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-block:2px solid var(--ink);padding-block:14px;margin-bottom:22px}
-.fig b{display:block;font:800 clamp(24px,4vw,40px)/1.1 "Big Shoulders Display",Impact,sans-serif;font-variant-numeric:tabular-nums}.fig span{font-size:14px;color:var(--soft);display:block}
+.fig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border-block:2px solid var(--ink);padding-block:14px;margin-bottom:22px}
+@media(max-width:560px){.fig{grid-template-columns:repeat(2,minmax(0,1fr))}}.fig b{display:block;font:800 clamp(24px,4vw,40px)/1.1 "Big Shoulders Display",Impact,sans-serif;font-variant-numeric:tabular-nums}.fig span{font-size:14px;color:var(--soft);display:block}
 #spec{display:block;width:100%;height:300px}#spec text{font:500 13px Barlow,sans-serif}
 #done{list-style:none;padding:0;margin:0}#done li{padding:9px 0;border-top:1px solid var(--rule)}#done b{font-weight:600}
 a{color:var(--acc)}.soft{color:var(--soft)}
@@ -52,8 +52,8 @@ a{color:var(--acc)}.soft{color:var(--soft)}
 <p style="margin-top:8px"><span id="song">Demo riff, made by this page with a muddy mix on purpose</span></p>
 <div class="wv"><canvas id="wave" role="slider" tabindex="0" aria-label="Position in the song" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas><span class="a">Your mix</span><span class="b">Master</span></div>
 <div class="row"><button id="play" class="dark" disabled>Play</button>
-<div class="seg" role="group" aria-label="Which version you hear"><button id="hA" aria-pressed="false">Your mix</button><button id="hB" aria-pressed="true">Master</button></div>
-<label class="ck" for="fair"><input type="checkbox" id="fair" checked>Same volume, for a fair comparison</label></div>
+<div class="seg" role="group" aria-label="Which version you hear"><button id="hA" aria-pressed="false">Your mix</button><button id="hB" aria-pressed="true">Master</button><button id="hD" aria-pressed="false">Only the change</button></div>
+<label class="ck" for="fair"><input type="checkbox" id="fair">Same volume, to judge tone only</label></div>
 <div id="bar" hidden><i></i></div><p id="msg" role="status">Getting the desk ready</p>
 <div class="row" id="saves" hidden><button id="mp3">Save MP3</button><button id="wav">Save WAV (zipped)</button></div>
 </div></section>
@@ -73,25 +73,25 @@ a{color:var(--acc)}.soft{color:var(--soft)}
 <div class="two"><div>
 <p>A study of hit records found their tone falls by about 5 dB per octave from 100 Hz to 4 kHz (<a href="https://joshreiss.github.io/documents/2013/Pestana%20Ma%20Reiss%20-%20AES135.pdf">Pestana and others, 2013</a>). It had no metal in it, so the built-in target bends that line using metal engineers' advice: less at 200 to 500 Hz, more pick attack at 2 to 4 kHz, less fizz above 5 kHz (<a href="https://nailthemix.com/eq-frequency-chart">Nail The Mix</a>).</p>
 <p>Palm mutes are held down between about 80 and 250 Hz only when they boom (<a href="https://nailthemix.com/how-to-mix-palm-muted-guitars">Nail The Mix</a>).</p></div><div>
-<p>The default leans toward Havok. Conformicide was praised for dynamics over loudness and scored DR 9 (<a href="https://www.angrymetalguy.com/havok-conformicide-review/">Angry Metal Guy</a>). Modern metal is often pushed to between -7 and -5 LUFS (<a href="https://www.nailthemix.com/mastering-faqs">Nail The Mix</a>), so the default stays gentler.</p>
+<p>The default leans toward Havok. Conformicide was praised for dynamics over loudness and scored DR 9 (<a href="https://www.angrymetalguy.com/havok-conformicide-review/">Angry Metal Guy</a>). Modern metal is often pushed to between -7 and -5 LUFS (<a href="https://www.nailthemix.com/mastering-faqs">Nail The Mix</a>), so the default sits a little below that.</p>
 <p>No Havok or Warbringer recording was measured to build this. To get truly close, match one of their songs above. A finished stereo file can be rebalanced but not remixed: buried vocals or loud cymbals are best fixed in Cubase first.</p></div></div>
 </div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
-<script src="dsp.js"></script>
+<script src="dsp.js?v=244455f3"></script>
 <script>
 {
 const $=i=>document.getElementById(i),fx=(v,d=1)=>(v<0?'\u2212':'')+Math.abs(v).toFixed(d);
 const PRE=[
- {n:'Clean and clear',d:'Havok and Warbringer direction: tight, vocals up',o:{clean:80,match:60,voice:2.5,tight:60,fizz:50,bite:.5,weight:0,target:-9.5}},
- {n:'Old school',d:'Rawer, more punch, less loud',o:{clean:45,match:40,voice:1,tight:35,fizz:30,bite:1,weight:-.5,target:-12}},
- {n:'Crushing',d:'Heavier low end, pushed hard',o:{clean:70,match:65,voice:2,tight:75,fizz:60,bite:1,weight:1.5,target:-7.5}}];
-const SL=[['voice','Vocals forward','Lifts the centre, eases the side guitars. Snare comes up a little too.',0,5,.5,'dB'],['clean','Clean-up','Cuts ringing and boxy frequencies.',0,100,5,'%'],['tight','Palm mute tightness','Holds down low-end boom on chugs.',0,100,5,'%'],['fizz','Tame fizz and cymbals','Turns harsh highs down only when they jump out.',0,100,5,'%'],['match','Tone balance','How far to move toward the target.',0,100,5,'%'],['bite','Pick attack','Around 3 kHz.',-3,3,.5,'dB'],['weight','Low-end weight','Around 75 Hz.',-3,3,.5,'dB'],['target','Loudness','Higher is louder with less punch.',-14,-6,.5,'LUFS']];
+ {n:'Clean and clear',d:'Havok and Warbringer direction: tight, vocals up',o:{clean:90,match:90,voice:4,tight:80,fizz:60,bite:1,weight:.5,punch:3,width:2,dense:60,target:-8.5}},
+ {n:'Old school',d:'Rawer, more punch, less loud',o:{clean:60,match:65,voice:2,tight:45,fizz:30,bite:2,weight:0,punch:4,width:1,dense:25,target:-11}},
+ {n:'Crushing',d:'Heavier low end, pushed hard',o:{clean:80,match:100,voice:3,tight:100,fizz:60,bite:2,weight:2.5,punch:4,width:3,dense:90,target:-7}}];
+const SL=[['voice','Vocals forward','Lifts the centre, eases the side guitars. Snare comes up a little too.',0,8,.5,'dB'],['clean','Clean-up','Cuts ringing and boxy frequencies.',0,100,5,'%'],['tight','Palm mute tightness','Holds down low-end boom on chugs.',0,100,5,'%'],['fizz','Tame fizz and cymbals','Turns harsh highs down only when they jump out.',0,100,5,'%'],['match','Tone balance','How far to move toward the target.',0,100,5,'%'],['punch','Drum punch','Lifts the front edge of kick and snare hits.',0,6,.5,'dB'],['bite','Pick attack','Around 3 kHz.',-6,6,.5,'dB'],['weight','Low-end weight','Around 75 Hz.',-6,6,.5,'dB'],['width','Guitar width','Spreads the sides out above 250 Hz.',0,6,.5,'dB'],['dense','Density','Squeezes four bands separately for a thicker wall of sound.',0,100,5,'%'],['target','Loudness','Higher is louder with less punch.',-14,-6,.5,'LUFS']];
 let o={...PRE[0].o},ctx,src=null,res=null,ref=null,name='Demo riff',busy=false,dirty=false,hear='B',nodes=null,pos=0,t0=0,playing=false,raf,job=0;
 const tick=()=>new Promise(r=>setTimeout(r,0)),say=t=>$('msg').textContent=t;
 const step=async(t,p)=>{say(t);$('bar').hidden=false;$('bar').firstChild.style.width=p*100+'%';await tick();await tick()};
 
 $('pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p.n}<small>${p.d}</small></button>`).join('');
-$('sl').innerHTML=[SL.slice(0,4),SL.slice(4)].map(g=>'<div>'+g.map(s=>`<div class="sl"><label for="s-${s[0]}"><b>${s[1]}</b></label><output id="o-${s[0]}"></output><input type="range" id="s-${s[0]}" min="${s[3]}" max="${s[4]}" step="${s[5]}"><small>${s[2]}</small></div>`).join('')+'</div>').join('');
+$('sl').innerHTML=[SL.slice(0,6),SL.slice(6)].map(g=>'<div>'+g.map(s=>`<div class="sl"><label for="s-${s[0]}"><b>${s[1]}</b></label><output id="o-${s[0]}"></output><input type="range" id="s-${s[0]}" min="${s[3]}" max="${s[4]}" step="${s[5]}"><small>${s[2]}</small></div>`).join('')+'</div>').join('');
 function show(){for(const s of SL){$('s-'+s[0]).value=o[s[0]];$('o-'+s[0]).textContent=fx(o[s[0]],s[6]=='%'?0:1)+(s[6]=='%'?'%':' '+s[6])}
  [...$('pre').children].forEach((b,i)=>b.setAttribute('aria-pressed',SL.every(s=>PRE[i].o[s[0]]==o[s[0]])))}
 function touch(){dirty=true;show();if(!busy)say('Settings changed. Press "Make the master again" to hear them.')}
@@ -102,7 +102,7 @@ show();
 function lock(b){busy=b;for(const i of['go','file','ref','mp3','wav','unref'])$(i).disabled=b;$('bar').hidden=!b;$('play').disabled=b||!res}
 async function make(){
  if(busy||!src)return;stop();lock(true);dirty=false;
- try{res=await DSP.master(src.L,src.R,src.sr,src.a,{...o,clean:o.clean/100,match:o.match/100,tight:o.tight/100,fizz:o.fizz/100},ref&&ref.curve,step);
+ try{res=await DSP.master(src.L,src.R,src.sr,src.a,{...o,clean:o.clean/100,match:o.match/100,tight:o.tight/100,fizz:o.fizz/100,dense:o.dense/100},ref&&ref.curve,step);
   res.bufs=null;src.pk=src.pk||peaks(src.L,src.R);res.pk=peaks(res.L,res.R);lock(false);report();draw();
   say(dirty?'Settings changed. Press "Make the master again" to hear them.':'Master ready. Press Play and switch between the two.');$('saves').hidden=!dl}
  catch(e){console.error(e);lock(false);say('That did not work, probably because the song is too long for this device. Try a shorter file, or a computer.')}}
@@ -123,7 +123,7 @@ $('unref').onclick=()=>{setRef(null,true);make()};
 try{const r=JSON.parse(localStorage.getItem('ref'));if(r&&Array.isArray(r.curve)&&r.curve.length==DSP.FREQ.length&&r.curve.every(Number.isFinite))setRef(r)}catch(e){}
 
 // playback: both versions run together, only the volumes change
-function gains(){const d=$('fair').checked?res.after.lufs-src.a.lufs:0;return[hear=='A'?DSP.lin(Math.min(0,d)):0,hear=='B'?DSP.lin(Math.min(0,-d)):0]}
+function gains(){if(hear=='D'){const d=res.after.lufs-src.a.lufs;return[-DSP.lin(Math.min(0,d)),DSP.lin(Math.min(0,-d))]}const d=$('fair').checked?res.after.lufs-src.a.lufs:0;return[hear=='A'?DSP.lin(Math.min(0,d)):0,hear=='B'?DSP.lin(Math.min(0,-d)):0]}
 function mix(){if(nodes&&res)gains().forEach((g,i)=>nodes.g[i].gain.setTargetAtTime(g,ctx.currentTime,.008))}
 const dur=()=>src?src.L.length/src.sr:0,now=()=>playing?Math.min(dur(),pos+ctx.currentTime-t0):pos;
 function start(){if(!res||busy)return;ctx=ctx||new AudioContext();ctx.resume();if(pos>=dur()-.05)pos=0;
@@ -135,8 +135,8 @@ function stop(){if(!playing)return;pos=now();nodes.s.forEach(s=>s.stop());nodes=
 function loop(){draw();if(now()>=dur()-.02){stop();pos=0;draw();return}raf=requestAnimationFrame(loop)}
 function seek(p){const w=playing;stop();pos=Math.max(0,Math.min(dur()-.1,p));w?start():draw()}
 $('play').onclick=()=>playing?stop():start();
-function side(h){hear=h;$('hA').setAttribute('aria-pressed',h=='A');$('hB').setAttribute('aria-pressed',h=='B');mix();draw()}
-$('hA').onclick=()=>side('A');$('hB').onclick=()=>side('B');$('fair').onchange=mix;
+function side(h){hear=h;$('hA').setAttribute('aria-pressed',h=='A');$('hB').setAttribute('aria-pressed',h=='B');$('hD').setAttribute('aria-pressed',h=='D');mix();draw()}
+$('hA').onclick=()=>side('A');$('hB').onclick=()=>side('B');$('hD').onclick=()=>side('D');$('fair').onchange=mix;
 $('wave').onclick=e=>{const r=e.target.getBoundingClientRect();seek((e.clientX-r.left)/r.width*dur())};
 $('wave').onkeydown=e=>{const d={ArrowRight:5,ArrowLeft:-5}[e.key];if(d){e.preventDefault();seek(now()+d)}if(e.key==' '){e.preventDefault();$('play').click()}};
 
@@ -150,7 +150,7 @@ function draw(){const c=$('wave'),d=devicePixelRatio||1,W=c.clientWidth,H=c.clie
 
 const hz=f=>f>=1000?(f/1000).toFixed(1)+' kHz':Math.round(f/5)*5+' Hz';
 function report(){const a=src.a,b=res.after,l=Object.fromEntries(res.log.map(x=>[x.k,x]));
- $('fig').innerHTML=[['Loudness, LUFS',a.lufs,b.lufs],['Highest peak, dBTP',a.tp,b.tp],['Punch, peak to loudness, dB',a.plr,b.tp-b.lufs]].map(r=>`<div><b>${fx(r[2])}</b><span>${r[0]}. Was ${fx(r[1])}</span></div>`).join('');
+ $('fig').innerHTML=[['Loudness, LUFS',a.lufs,b.lufs],['Highest peak, dBTP',a.tp,b.tp],['Punch, peak to loudness, dB',a.plr,b.tp-b.lufs]].map(r=>`<div><b>${fx(r[2])}</b><span>${r[0]}. Was ${fx(r[1])}</span></div>`).join('')+`<div><b>${fx(res.moved)}</b><span>Average change in tone, dB</span></div>`;
  const eq=(x,y)=>{let t=0,n=0;DSP.FREQ.forEach((f,i)=>{if(f>=x&&f<=y){t+=l.eq.eq[i];n++}});return t/n},w=v=>(v>0?'+':'')+fx(v)+' dB';
  const out=[];if(a.clipped)out.push(['Warning','your file already looks clipped or heavily limited. Export from Cubase with nothing on the master bus, peaking around \u22126 dB, for a better result.']);
  if(a.corr<0)out.push(['Warning','left and right partly cancel each other, so this song may sound thin on a phone. Check the guitar phase in Cubase.']);
@@ -159,6 +159,9 @@ function report(){const a=src.a,b=res.after,l=Object.fromEntries(res.log.map(x=>
  out.push(['Vocals',l.voice.g?`centre ${w(l.voice.g)} around 2.6 kHz, sides eased back`:'left as they were']);
  out.push(['Palm mutes',l.mute.share>.01?`held down by ${fx(l.mute.avg)} dB when they boomed`:'already tight']);
  out.push(['Fizz and cymbals',l.fizz.share>.01?`turned down by ${fx(l.fizz.avg)} dB when they jumped out`:'no spikes to tame']);
+ out.push(['Drums',l.punch.g?`front edge of hits lifted by up to ${fx(l.punch.g)} dB`:'left as they were']);
+ out.push(['Width',l.width.held?'left alone, because your mix is already very wide':l.width.g?`sides up ${fx(l.width.g)} dB above 250 Hz`:'left as it was']);
+ out.push(['Density',l.dense.avg?`four bands squeezed by ${fx(l.dense.avg)} dB on average`:'off']);
  out.push(['Low end','below about 110 Hz moved to the centre, rumble under 28 Hz removed']);
  out.push(['Limiter',`holding back ${fx(l.loud.red)} dB on average`+(l.loud.short>.5?`. Stopped ${fx(l.loud.short)} dB short of your loudness, because going further would crush it`:'')]);
  $('done').innerHTML=out.map(x=>`<li><b>${x[0]}:</b> ${x[1]}</li>`).join('');spec()}
